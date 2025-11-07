@@ -1,6 +1,6 @@
 {
-  "name": "aframe-watcher",
-  "version": "1.4.0",
+  "name": "@foobar404/aframe-watcher",
+  "version": "1.4.1",
   "description": "A companion watch server to receive and save changes coming from the A-Frame Inspector.",
   "main": "index.js",
   "scripts": {
@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/supermedium/aframe-watcher.git"
+    "url": "git+https://github.com/foobar404/aframe-watcher.git"
   },
   "keywords": [
     "aframevr",
@@ -18,11 +18,11 @@
     "webxr"
   ],
   "author": "Kevin Ngo <kevin@supermedium.com>",
+  "contributors": [
+    "Austin Michaud <austinthemichaud@gmail.com>"
+  ],
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/supermedium/aframe-watcher/issues"
-  },
-  "homepage": "https://github.com/supermedium/aframe-watcher#readme",
+  "homepage": "https://github.com/foobar404/aframe-watcher",
   "dependencies": {
     "body-parser": "^1.18.3",
     "chai": "^4.2.0",
@@ -37,6 +37,6 @@
     "prompt-confirm": "^2.0.4"
   },
   "bin": {
-    "aframe-watcher": "./index.js"
+    "@foobar404/aframe-watcher": "./index.js"
   }
 }

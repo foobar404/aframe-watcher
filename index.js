@@ -7,18 +7,50 @@ const fs = require('fs');
 const glob = require('glob');
 
 let files;
+let autoSave = false;
+let excludes = [];
+
+// Parse command line arguments
+let i = 0;
+while (i < process.argv.length) {
+  const arg = process.argv[i];
+  if (arg === '--auto-save') {
+    autoSave = true;
+    process.argv.splice(i, 1);
+  } else if (arg === '--exclude') {
+    const nextIndex = i + 1;
+    if (nextIndex < process.argv.length) {
+      let pattern = process.argv[nextIndex];
+      if (!pattern.includes('*')) {
+        if (pattern.includes('.')) {
+          pattern = '**/' + pattern;
+        } else {
+          pattern = '**/' + pattern + '/**';
+        }
+      }
+      excludes.push(pattern);
+      process.argv.splice(i, 2);
+    } else {
+      i++;
+    }
+  } else {
+    i++;
+  }
+}
 
 const app = express()
 app.use(cors());
 app.use(bodyParser.urlencoded({extended: true}));
 app.use(bodyParser.json());
 
-app.get('/', (req, res) => {
-  res.send('Hello!');
-});
-
 app.post('/save', (req, res) => {
   const changes = req.body;
+
+  if (autoSave) {
+    sync(changes);
+    res.sendStatus(200);
+    return;
+  }
 
   // Prompt to confirm.
   console.log([
@@ -169,29 +201,34 @@ module.exports.updateFile = updateFile;
  */
 function getWorkingFiles () {
   let files = [];
+  let patterns = [];
 
   if (process.argv.length <= 2) {
-    return glob.sync('**/*.html');
+    patterns = ['**/*.html'];
+  } else {
+    process.argv.slice(2).forEach(val => {
+      if (fs.existsSync(val) && fs.lstatSync(val).isDirectory()) {
+        if (!val.endsWith('/')) { val += '/'; }
+        val += '**/*.html';
+      }
+      patterns.push(val);
+    });
   }
 
-  process.argv.forEach(function (val, index, array) {
-    if (index < 2) { return; }
-
-    if (fs.lstatSync(val).isDirectory()) {
-      if (!val.endsWith('/')) { val += '/'; }
-      val += '**/*.html';
-    }
-
-    files = files.concat(glob.sync(val));
+  patterns.forEach(pattern => {
+    files = files.concat(glob.sync(pattern, {ignore: excludes}));
   });
 
   return files;
 }
 
 if (process.env.NODE_ENV !== 'test') {
-  const PORT = process.env.PORT || 51234;
+  const PORT = 51234;
   app.listen(PORT, () => {
     console.log(`Watching for messages from Inspector on localhost:${PORT}.`);
+    if (autoSave) {
+      console.log('Auto-save enabled.');
+    }
   });
 
   files = getWorkingFiles();
