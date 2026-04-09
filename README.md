@@ -18,14 +18,13 @@ Then launch aframe-watcher in your project directory containing HTML files.
 aframe-watcher
 ```
 
-You can also specify which HTML files to watch.
+You can also specify which HTML files to watch using glob patterns.
 
 ```
 aframe-watcher foo.html templates/*.html
 ```
 
-Open the Inspector on an A-Frame scene with `ctrl + alt + i` (currently master or
-0.9.0 version of Inspector):
+Open the Inspector on an A-Frame scene with `ctrl + alt + i`:
 
 ```html
 <a-scene inspector="url: https://cdn.jsdelivr.net/gh/aframevr/aframe-inspector@master/dist/aframe-inspector.min.js">
@@ -41,10 +40,42 @@ Then accept the changes from the command line:
 
 The watcher will then modify your HTML files in place.
 
-### Scope
+### CLI Flags
 
-Currently only handles entity updates that have defined IDs:
+| Flag | Description |
+|------|-------------|
+| `--auto-save` | Skip the confirmation prompt and apply all changes automatically. |
+| `--exclude <pattern>` | Exclude a file, folder, or glob pattern from being modified. Can be used multiple times. |
 
 ```
-<a-entity id="updateMe"></a-entity>
+aframe-watcher --auto-save
+aframe-watcher --exclude node_modules --exclude dist
+aframe-watcher foo.html --auto-save --exclude vendor
 ```
+
+### Features
+
+#### Component Updates
+
+Updates component values on entities by ID via the `/save` endpoint. Supports both single-property components (e.g., `position`, `rotation`, `scale`) and multi-property components (e.g., `material`, `geometry`).
+
+Entities must have a defined `id`:
+
+```html
+<a-entity id="myBox" position="0 1 0" material="color: red"></a-entity>
+```
+
+#### Structural Actions
+
+The `/actions` endpoint supports the following structural operations:
+
+| Action | Description |
+|--------|-------------|
+| `entitycreate` | Creates a new entity inside a parent (or `<a-scene>` by default), at an optional child index. |
+| `entitydelete` | Removes an entity by ID from the HTML file. |
+| `entityreparent` | Moves an entity under a new parent, at an optional child index. |
+| `componentadd` | Adds a component/attribute to an entity by ID. |
+| `componentremove` | Removes a component/attribute from an entity by ID. |
+| `assetset` | Adds or updates an asset inside `<a-assets>` (creates `<a-assets>` if missing). |
+| `assetremove` | Removes an asset from `<a-assets>` by ID or src. |
+| `assetsync` | Replaces all children of `<a-assets>` with a provided list of assets. |
