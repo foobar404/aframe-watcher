@@ -1,6 +1,6 @@
 {
   "name": "@foobar404/aframe-watcher",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "A companion watch server to receive and save changes coming from the A-Frame Inspector.",
   "main": "index.js",
   "scripts": {
